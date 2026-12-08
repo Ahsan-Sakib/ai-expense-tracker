@@ -26,7 +26,7 @@
 |---|---|
 | The backend calls only allowlisted MCP tools and only reads `expense://` resources. | `MCPClient` (`MCP_TOOL_ALLOWLIST`) |
 | Only the MCP server reads or writes the spreadsheet. | `backend/requirements.txt` has no spreadsheet library; `backend/tests/test_setup.py` fails if backend code imports `openpyxl` or the MCP server package. |
-| The AI never executes tools. It returns a structured intent; the backend validates it with Pydantic and decides. | Milestones 5–6. |
+| The AI never executes tools. It returns a structured intent; the backend validates it with Pydantic and decides. | `parse_intent` checks the shape and the arguments against the MCP tool schemas (Milestone 5); execution in Milestone 6. |
 | Destructive operations (update, delete) need an explicit confirmation round trip. | Milestone 6 (`POST /chat/confirm`). |
 | Android never talks to the AI API or the MCP server. | Android only knows `API_BASE_URL`. |
 

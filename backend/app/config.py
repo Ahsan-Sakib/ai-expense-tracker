@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     ai_connect_timeout_seconds: float = Field(default=5.0, gt=0)
     ai_timeout_seconds: float = Field(default=120.0, gt=0)
 
+    # ---- Conversation context (in memory) ----
+    conversation_max_messages: int = Field(default=20, ge=2)
+    conversation_max_count: int = Field(default=500, ge=1)
+
     # ---- MCP server (Streamable HTTP) ----
     mcp_server_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:8101/mcp")
     mcp_timeout_seconds: float = Field(default=15.0, gt=0)

@@ -157,10 +157,12 @@ async def test_silent_server_times_out():
 
 
 def test_health_reports_live_mcp_server(mcp_url):
-    settings = Settings(_env_file=None, mcp_server_url=mcp_url)
+    settings = Settings(
+        _env_file=None, mcp_server_url=mcp_url, ai_api_base_url="http://127.0.0.1:1"
+    )
     with TestClient(create_app(settings)) as http:
         body = http.get("/health").json()
-    assert (body["status"], body["mcp_server"]) == ("ok", "ok")
+    assert (body["mcp_server"], body["ai_api"], body["status"]) == ("ok", "unavailable", "degraded")
 
 
 async def test_client_recovers_when_the_mcp_server_restarts(tmp_path):
