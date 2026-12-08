@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     conversation_max_messages: int = Field(default=20, ge=2)
     conversation_max_count: int = Field(default=500, ge=1)
 
+    # ---- Chat workflow ----
+    confirmation_ttl_seconds: int = Field(default=600, ge=10)
+    ai_replies: bool = True  # let the AI phrase answers to data questions
+
     # ---- MCP server (Streamable HTTP) ----
     mcp_server_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:8101/mcp")
     mcp_timeout_seconds: float = Field(default=15.0, gt=0)

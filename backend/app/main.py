@@ -10,9 +10,12 @@ from fastapi import FastAPI
 
 from app import __version__
 from app.ai.client import AIClient
-from app.api import health
+from app.api import chat, expenses, health
+from app.api.errors import register_error_handlers
 from app.config import Settings, get_settings
 from app.mcp.client import MCPClient, MCPClientError
+from app.services.chat import ChatService
+from app.services.confirmations import ConfirmationStore
 from app.services.conversation import ConversationStore
 from app.services.intent import IntentClassifier
 
@@ -29,7 +32,7 @@ async def lifespan(app: FastAPI):
     await app.state.ai.close()
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, ai: AIClient | None = None) -> FastAPI:
     settings = settings or get_settings()
     logging.basicConfig(
         level=settings.log_level,
@@ -43,19 +46,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         timeout=settings.mcp_timeout_seconds,
         cache_seconds=settings.mcp_cache_seconds,
     )
-    app.state.ai = AIClient(
+    app.state.ai = ai or AIClient(
         str(settings.ai_api_base_url),
         model=settings.ai_model,
         effort=settings.ai_effort,
         timeout=settings.ai_timeout_seconds,
         connect_timeout=settings.ai_connect_timeout_seconds,
     )
-    app.state.conversations = ConversationStore(
-        settings.conversation_max_messages, settings.conversation_max_count
+    classifier = IntentClassifier(app.state.ai, app.state.mcp)
+    app.state.chat = ChatService(
+        classifier,
+        app.state.mcp,
+        app.state.ai,
+        ConversationStore(settings.conversation_max_messages, settings.conversation_max_count),
+        ConfirmationStore(settings.confirmation_ttl_seconds),
+        ai_replies=settings.ai_replies,
     )
-    app.state.classifier = IntentClassifier(app.state.ai, app.state.mcp, app.state.conversations)
 
+    register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(chat.router)
+    app.include_router(expenses.router)
     return app
 
 

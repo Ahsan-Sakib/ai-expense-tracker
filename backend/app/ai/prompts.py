@@ -28,7 +28,8 @@ Rules:
 - Only include arguments you know; never invent values. Leave match null unless needed.
 - update_expense / delete_expense: set expense_id when the recent expenses or the conversation
   identify it ("my last expense" is the newest one below). Otherwise omit expense_id and fill
-  match with words (and dates, if known) that identify the expense. Never guess an ID.
+  match.query with one or two key words from the expense description (for example "coffee",
+  not "the coffee expense"), plus dates if known. Never guess an ID.
 - requires_confirmation: true for update_expense and delete_expense, and for add_expense when you
   had to guess something important; otherwise false.
 - response_message: one or two short, friendly sentences saying what you are about to do

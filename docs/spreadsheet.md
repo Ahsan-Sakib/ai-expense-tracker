@@ -69,4 +69,4 @@ repo.scan()                                         # ScanResult(expenses, inval
 ```
 
 Confirmation before a delete is **not** the repository's job. The backend handles it
-(Milestone 6) before it ever calls the `delete_expense` MCP tool.
+(`POST /chat/confirm`) before it ever calls the `delete_expense` MCP tool.

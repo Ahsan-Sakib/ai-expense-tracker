@@ -24,8 +24,7 @@ The backend uses the existing AI API: the local Claude Code bridge at `AI_API_BA
    - Its arguments against the tool's MCP input schema: no unknown arguments, all required
      arguments present.
    - `update_expense` and `delete_expense` need either `expense_id` or `match`.
-6. Only a valid answer is stored in the conversation and returned. Executing it, including
-   confirmations, is Milestone 6.
+6. The valid intent goes to `ChatService` ([chat-api.md](chat-api.md)), which decides what runs.
 
 ## AI answer format
 
@@ -41,8 +40,8 @@ The backend uses the existing AI API: the local Claude Code bridge at `AI_API_BA
 ```
 
 `match` is `{"query", "start_date", "end_date"}`. It describes the expense to update or delete
-when its ID isn't known ("delete the coffee expense"). The backend resolves it in Milestone 6
-and asks for clarification if several expenses match.
+when its ID isn't known ("delete the coffee expense"). The chat service resolves it with
+`search_expenses` and asks for clarification if several expenses match.
 
 ## Errors
 

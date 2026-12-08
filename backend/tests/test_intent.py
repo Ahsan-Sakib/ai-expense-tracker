@@ -180,31 +180,24 @@ def test_conversation_store_limits():
 # --------------------------------------------------------------------------- classifier
 
 
-async def test_classifier_uses_mcp_context_and_remembers_the_conversation(mcp):
+async def test_classifier_uses_mcp_context_and_history(mcp):
     await mcp.call_tool("add_expense", LUNCH | {"date": "2024-05-01", "description": "Context tea"})
-    ai = FakeAI(
-        answer(arguments=LUNCH, message="I'll add 500 BDT for lunch."),
-        answer("update_expense", {"expense_id": "EXP-001", "amount": 600}, confirm=True),
-    )
-    classifier = IntentClassifier(ai, mcp, ConversationStore(), today=lambda: TODAY)
+    ai = FakeAI(answer("update_expense", {"expense_id": "EXP-001", "amount": 600}, confirm=True))
+    classifier = IntentClassifier(ai, mcp, today=lambda: TODAY)
 
-    first = await classifier.classify("c1", "Add 500 taka for lunch today")
-    assert first.intent == "add_expense"
+    history = [("user", "Add 500 taka for lunch"), ("assistant", "Added Lunch (EXP-001).")]
+    intent = await classifier.classify("make it 600", history)
+
+    assert intent.intent == "update_expense"
     assert "Context tea" in ai.calls[0]["system"]
     assert ai.calls[0]["schema"] == INTENT_SCHEMA
-
-    second = await classifier.classify("c1", "make it 600")
-    assert second.requires_confirmation is True
-    assert "User: Add 500 taka for lunch today" in ai.calls[1]["prompt"]
-    assert "Assistant: I'll add 500 BDT for lunch." in ai.calls[1]["prompt"]
+    assert "Assistant: Added Lunch (EXP-001)." in ai.calls[0]["prompt"]
 
 
-async def test_invalid_ai_output_is_not_remembered(mcp):
-    store = ConversationStore()
-    classifier = IntentClassifier(FakeAI(answer(intent="hack")), mcp, store)
+async def test_invalid_ai_output_raises(mcp):
+    classifier = IntentClassifier(FakeAI(answer(intent="hack")), mcp)
     with pytest.raises(AIError):
-        await classifier.classify("c2", "do something")
-    assert store.history("c2") == []
+        await classifier.classify("do something", [])
 
 
 # --------------------------------------------------------------------------- live AI (opt-in)
@@ -214,23 +207,23 @@ async def test_invalid_ai_output_is_not_remembered(mcp):
 async def test_live_ai_classifies_real_messages(mcp):
     settings = Settings()
     ai = AIClient(str(settings.ai_api_base_url), effort="low")
-    classifier = IntentClassifier(ai, mcp, ConversationStore(), today=lambda: TODAY)
+    classifier = IntentClassifier(ai, mcp, today=lambda: TODAY)
     try:
-        add = await classifier.classify("live", "Add 500 taka for lunch today")
+        add = await classifier.classify("Add 500 taka for lunch today", [])
         assert add.intent == "add_expense"
         assert add.arguments["amount"] == 500
         assert add.arguments["category"] == "Food"
         assert add.arguments["date"] == "2026-12-08"
 
-        coffee = await classifier.classify("live2", "I spent 200 tk on coffee yesterday by bKash")
+        coffee = await classifier.classify("I spent 200 tk on coffee yesterday by bKash", [])
         assert coffee.arguments["date"] == "2026-12-07"
         assert coffee.arguments.get("payment_method") == "Mobile Banking"
 
-        total = await classifier.classify("live3", "How much did I spend on food last week?")
+        total = await classifier.classify("How much did I spend on food last week?", [])
         assert total.intent in ("get_total_expense", "get_category_summary")
         assert total.arguments.get("start_date") == "2026-11-30"
 
-        delete = await classifier.classify("live4", "Delete the coffee expense")
+        delete = await classifier.classify("Delete the coffee expense", [])
         assert delete.intent in ("delete_expense", "clarification_required")
     finally:
         await ai.close()

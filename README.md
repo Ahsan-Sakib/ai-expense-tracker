@@ -14,7 +14,8 @@ See [docs/architecture.md](docs/architecture.md) for boundaries, ports and desig
 [docs/spreadsheet.md](docs/spreadsheet.md) for the file format, and
 [docs/mcp-server.md](docs/mcp-server.md) for the MCP tools, resources and prompts, and
 [docs/mcp-client.md](docs/mcp-client.md) for how the backend calls them, and
-[docs/ai-integration.md](docs/ai-integration.md) for the AI API and intent validation.
+[docs/ai-integration.md](docs/ai-integration.md) for the AI API and intent validation, and
+[docs/chat-api.md](docs/chat-api.md) for the REST API used by the Android app.
 
 ## Repository layout
 
@@ -49,7 +50,7 @@ make init-data                   # creates an empty data/expenses.xlsx
 make check                       # Python lint + tests
 make android-check               # APK build + unit tests + Android Lint
 make ai-health                   # is the AI API reachable?
-make test-live-ai                # optional: 4 real AI calls
+make test-live-ai                # optional: real AI calls (classification + full chat flow)
 make run-mcp                     # MCP server on http://127.0.0.1:8101/mcp
 make run-backend                 # http://127.0.0.1:8100/health (needs run-mcp for "ok")
 ```
@@ -67,7 +68,7 @@ To use another address, put `API_BASE_URL=http://<host>:8100/` in `android/local
 
 | File | Purpose |
 |---|---|
-| `backend/.env` | `AI_API_BASE_URL`, `AI_MODEL` (default `claude-haiku-5-5`), `AI_EFFORT` (default `medium`), timeouts, `CONVERSATION_MAX_MESSAGES`, `MCP_SERVER_URL`, `MCP_TIMEOUT_SECONDS`, `MCP_CACHE_SECONDS`, `MCP_TOOL_ALLOWLIST` |
+| `backend/.env` | `AI_API_BASE_URL`, `AI_MODEL` (default `claude-haiku-5-5`), `AI_EFFORT` (default `medium`), timeouts, `CONVERSATION_MAX_MESSAGES`, `CONFIRMATION_TTL_SECONDS`, `AI_REPLIES`, `MCP_SERVER_URL`, `MCP_TIMEOUT_SECONDS`, `MCP_CACHE_SECONDS`, `MCP_TOOL_ALLOWLIST` |
 | `mcp_server/.env` | `EXPENSES_FILE`, `MCP_HOST`/`MCP_PORT`/`MCP_PATH`, `LOCK_TIMEOUT_SECONDS`, `MAX_BACKUPS` |
 | `android/local.properties` | `sdk.dir`, `API_BASE_URL`, `RELEASE_API_BASE_URL` (HTTPS only) |
 
@@ -88,8 +89,8 @@ None of these files are committed. Only the `.env.example` templates are.
 | 3 | MCP server: tools, resources, prompts | ✅ Done |
 | 4 | MCP client in the backend | ✅ Done |
 | 5 | AI API integration and structured intents | ✅ Done |
-| 6 | FastAPI orchestration and confirmation workflow | ⏳ Next |
-| 7 | Android application | — |
+| 6 | FastAPI orchestration and confirmation workflow | ✅ Done |
+| 7 | Android application | ⏳ Next |
 | 8 | Analytics, polish, end-to-end tests | — |
 
 Every milestone ends with tests, lint, documentation updates and a conventional commit.

@@ -33,7 +33,7 @@ All tools return JSON objects (`structuredContent`).
 | `get_recent_expenses` | limit=5 | `count`, `expenses` |
 
 `delete_expense` refuses to run unless `confirm=true`. This is a safety net: the backend asks
-the user first (Milestone 6).
+the user first (`POST /chat/confirm`, see [chat-api.md](chat-api.md)).
 
 Errors come back as `isError: true` with a JSON body:
 
