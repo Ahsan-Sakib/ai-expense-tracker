@@ -24,6 +24,7 @@
 
 | Rule | Enforced by |
 |---|---|
+| The backend calls only allowlisted MCP tools and only reads `expense://` resources. | `MCPClient` (`MCP_TOOL_ALLOWLIST`) |
 | Only the MCP server reads or writes the spreadsheet. | `backend/requirements.txt` has no spreadsheet library; `backend/tests/test_setup.py` fails if backend code imports `openpyxl` or the MCP server package. |
 | The AI never executes tools. It returns a structured intent; the backend validates it with Pydantic and decides. | Milestones 5–6. |
 | Destructive operations (update, delete) need an explicit confirmation round trip. | Milestone 6 (`POST /chat/confirm`). |
@@ -49,6 +50,8 @@ Ports 8000/8001 were avoided because another local project uses them.
 - **Streamable HTTP transport** between backend and MCP server. The MCP server is its own
   process with its own lifecycle and file lock, and it can be inspected with any MCP client.
   It binds to loopback only because it has no authentication.
+- **Short-lived MCP sessions:** the backend opens one session per operation and caches
+  discovery, so it recovers automatically when the MCP server restarts. See [mcp-client.md](mcp-client.md).
 - **Separate virtual environments** for `backend/` and `mcp_server/`, so the backend cannot
   accidentally import spreadsheet code.
 - **Suggested tree adjusted:** `backend/app/mcp/` contains only the MCP *client*. The server

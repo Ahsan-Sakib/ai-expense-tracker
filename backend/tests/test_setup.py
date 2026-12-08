@@ -18,11 +18,13 @@ def _isolated_env(monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
-def test_health_endpoint():
-    with TestClient(create_app()) as client:
+def test_health_reports_missing_mcp_server():
+    settings = Settings(_env_file=None, mcp_server_url="http://127.0.0.1:1/mcp")
+    with TestClient(create_app(settings)) as client:
         r = client.get("/health")
     assert r.status_code == 200
-    assert r.json()["status"] == "ok"
+    assert r.json()["status"] == "degraded"
+    assert r.json()["mcp_server"] == "unavailable"
 
 
 def test_ai_defaults_match_contract():

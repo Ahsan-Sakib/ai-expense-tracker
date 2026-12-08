@@ -34,6 +34,16 @@ class Settings(BaseSettings):
 
     # ---- MCP server (Streamable HTTP) ----
     mcp_server_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:8101/mcp")
+    mcp_timeout_seconds: float = Field(default=15.0, gt=0)
+    mcp_cache_seconds: float = Field(default=300.0, ge=0)
+    mcp_tool_allowlist: str = (
+        "add_expense,list_expenses,get_expense,update_expense,delete_expense,search_expenses,"
+        "get_total_expense,get_category_summary,get_monthly_summary,get_recent_expenses"
+    )
+
+    @property
+    def allowed_tools(self) -> frozenset[str]:
+        return frozenset(t.strip() for t in self.mcp_tool_allowlist.split(",") if t.strip())
 
     @field_validator("ai_api_base_url", mode="before")
     @classmethod
