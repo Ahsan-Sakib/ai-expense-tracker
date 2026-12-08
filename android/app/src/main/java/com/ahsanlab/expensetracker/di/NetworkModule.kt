@@ -1,6 +1,10 @@
 package com.ahsanlab.expensetracker.di
 
 import com.ahsanlab.expensetracker.BuildConfig
+import com.ahsanlab.expensetracker.data.ExpenseApi
+import com.ahsanlab.expensetracker.data.ExpenseRepository
+import com.ahsanlab.expensetracker.data.NetworkExpenseRepository
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,7 +18,6 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
-/** Networking graph. API interfaces are added on top of this Retrofit in Milestone 7. */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
@@ -46,4 +49,15 @@ object NetworkModule {
         .client(client)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
+
+    @Provides
+    @Singleton
+    fun provideExpenseApi(retrofit: Retrofit): ExpenseApi = retrofit.create(ExpenseApi::class.java)
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+    @Binds
+    abstract fun bindRepository(impl: NetworkExpenseRepository): ExpenseRepository
 }
