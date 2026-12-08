@@ -9,7 +9,7 @@ make run-mcp        # http://127.0.0.1:8101/mcp (Streamable HTTP)
 | File | Contents |
 |---|---|
 | `server.py` | `create_server(repo)` and `main()` |
-| `tools.py` | The 10 tools |
+| `tools.py` | The 11 tools |
 | `resources.py` | Read-only resources |
 | `prompts.py` | Reusable prompts |
 | `analytics.py` | Totals and summaries (plain functions) |
@@ -29,8 +29,9 @@ All tools return JSON objects (`structuredContent`).
 | `search_expenses` | query, start_date, end_date, limit=50 | `count`, `expenses` |
 | `get_total_expense` | start_date, end_date, category | `total`, `count` |
 | `get_category_summary` | start_date, end_date | `total`, `count`, `categories` |
-| `get_monthly_summary` | year, month | `total`, `count`, `average`, `highest`, `categories` |
+| `get_monthly_summary` | year, month | `total`, `count`, `average`, `highest`, `categories`, `daily` |
 | `get_recent_expenses` | limit=5 | `count`, `expenses` |
+| `get_spending_trend` | months=6 (1-24) | `months`: `[{month: "2026-12", total, count}]`, oldest first, empty months included |
 
 `delete_expense` refuses to run unless `confirm=true`. This is a safety net: the backend asks
 the user first (`POST /chat/confirm`, see [chat-api.md](chat-api.md)).

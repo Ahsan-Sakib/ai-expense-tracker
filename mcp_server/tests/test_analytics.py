@@ -91,3 +91,27 @@ def test_unusual_expenses_flags_large_amounts_in_known_categories():
     assert [f["expense"]["expense_id"] for f in flagged] == ["EXP-005"]
     assert flagged[0]["category_median"] == 100.0
     assert flagged[0]["times_median"] == 4.5
+
+
+def test_last_months_crosses_the_year():
+    assert analytics.last_months(dt.date(2026, 2, 15), 4) == [
+        (2025, 11),
+        (2025, 12),
+        (2026, 1),
+        (2026, 2),
+    ]
+    assert analytics.last_months(dt.date(2026, 2, 15), 1) == [(2026, 2)]
+
+
+def test_spending_trend_fills_empty_months():
+    items = [
+        make(1, 100, date="2026-10-05"),
+        make(2, 50, date="2026-12-01"),
+        make(3, 25, date="2026-12-08"),
+    ]
+    months = [(2026, 10), (2026, 11), (2026, 12)]
+    assert analytics.spending_trend(items, months) == [
+        {"month": "2026-10", "total": 100.0, "count": 1},
+        {"month": "2026-11", "total": 0.0, "count": 0},
+        {"month": "2026-12", "total": 75.0, "count": 2},
+    ]

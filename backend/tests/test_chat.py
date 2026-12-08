@@ -218,7 +218,7 @@ async def test_confirmation_is_single_use_and_scoped(mcp_url):
 
         other = await confirm(client, conf_id, cid="someone-else")
         assert other.status_code == 404
-        assert other.json()["detail"]["code"] == "confirmation_not_found"
+        assert other.json()["error"]["code"] == "confirmation_not_found"
         assert (await confirm(client, "conf_made_up")).status_code == 404
 
         assert (await confirm(client, conf_id)).status_code == 200
@@ -346,7 +346,28 @@ async def test_mcp_down_returns_503():
 )
 async def test_request_validation(body):
     async with http(make_app("http://127.0.0.1:1/mcp", ScriptedAI())) as client:
-        assert (await client.post("/chat", json=body)).status_code == 422
+        r = await client.post("/chat", json=body)
+        assert r.status_code == 422
+        error = r.json()["error"]
+        assert error["code"] == "invalid_request"
+        assert error["message"].startswith("Invalid request: ")
+        assert error["details"][0]["field"] in ("conversation_id", "message")
+
+
+async def test_unexpected_error_is_a_clean_500(mcp_url):
+    app = make_app(mcp_url, ScriptedAI())
+
+    async def broken(*args, **kwargs):
+        raise RuntimeError("secret internal detail")
+
+    app.state.mcp.call_tool = broken
+    transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        r = await client.get("/expenses")
+        assert r.status_code == 500
+        assert r.json() == {
+            "error": {"code": "internal_error", "message": "Something went wrong on the server."}
+        }
 
 
 # --------------------------------------------------------------------------- /expenses
@@ -369,6 +390,23 @@ async def test_expense_endpoints(mcp_url):
 
         assert (await client.get("/expenses", params={"limit": 0})).status_code == 422
         assert (await client.get("/expenses/summary", params={"month": 13})).status_code == 422
+
+        daily = summary["daily"]
+        assert daily[0] == {"date": "2025-03-01", "total": 200}
+
+        trend = (await client.get("/expenses/trend", params={"months": 3})).json()
+        assert len(trend["months"]) == 3
+        assert all(m["total"] == 0 for m in trend["months"])  # seed data is from 2025
+        assert (await client.get("/expenses/trend", params={"months": 30})).status_code == 422
+
+
+async def test_trend_question_in_chat(mcp_url):
+    ai = ScriptedAI(intent("get_spending_trend", {"months": 2}), reply_error=AIError("x", "y"))
+    async with http(make_app(mcp_url, ai)) as client:
+        body = await say(client, "How has my spending changed recently?")
+        assert body["action"] == {"type": "get_spending_trend", "status": "completed"}
+        assert body["message"].startswith("Spending by month: ")
+        assert len(body["data"]["months"]) == 2
 
 
 # --------------------------------------------------------------------------- live AI (opt-in)

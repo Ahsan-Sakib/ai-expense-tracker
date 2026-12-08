@@ -102,6 +102,12 @@ class ExpenseApiTest {
         assertEquals("/expenses/summary?year=2026&month=12", server.takeRequest().target)
         assertEquals(950.0, summary.total, 0.0)
         assertEquals(88.8, summary.categories.first().percentage, 0.0)
+        assertEquals(DailyTotal("2026-12-08", 500.0), summary.daily.last())
+
+        respond(200, """{"currency":"BDT","months":[{"month":"2026-11","total":0.0,"count":0},{"month":"2026-12","total":950.0,"count":3}]}""")
+        val trend = repository.trend(2)
+        assertEquals("/expenses/trend?months=2", server.takeRequest().target)
+        assertEquals(listOf(MonthTotal("2026-11", 0.0, 0), MonthTotal("2026-12", 950.0, 3)), trend.months)
 
         respond(200, """{"status":"degraded","service":"expense-tracker-backend","version":"0.1.0","mcp_server":"ok","ai_api":"unavailable"}""")
         assertEquals("unavailable", repository.health().aiApi)
@@ -112,12 +118,15 @@ class ExpenseApiTest {
         respond(503, """{"error":{"code":"mcp_unavailable","message":"Cannot reach the MCP server"}}""")
         assertApiError("mcp_unavailable", "Cannot reach the MCP server") { repository.chat("c1", "hi") }
 
-        respond(404, """{"detail":{"code":"confirmation_not_found","message":"This confirmation does not exist"}}""")
+        respond(404, """{"error":{"code":"confirmation_not_found","message":"This confirmation does not exist"}}""")
         assertApiError("confirmation_not_found", "This confirmation does not exist") {
             repository.confirm("c1", "conf_x", true)
         }
 
-        respond(422, """{"detail":[{"loc":["body","message"],"msg":"too short"}]}""")
+        respond(422, """{"error":{"code":"invalid_request","message":"Invalid request: message: too short"}}""")
+        assertApiError("invalid_request", "Invalid request: message: too short") { repository.chat("c1", "") }
+
+        respond(422, "{}")
         assertApiError("invalid", "The server rejected the request (invalid input).") { repository.chat("c1", "") }
 
         respond(500, "Internal Server Error")
@@ -148,6 +157,6 @@ class ExpenseApiTest {
         const val ELECTRICITY = """{"expense_id":"EXP-003","date":"2025-03-03","amount":1500.0,"currency":"BDT","category":"Bills","description":"Electricity bill","payment_method":"Cash"}"""
         const val PENDING_DELETE = """{"conversation_id":"c1","message":"Delete EXP-003?","action":{"type":"delete_expense","status":"pending_confirmation"},"data":$ELECTRICITY,"confirmation":{"confirmation_id":"conf_abc","expires_at":"2026-12-08T09:10:00Z","tool":"delete_expense","arguments":{"expense_id":"EXP-003"},"expense":$ELECTRICITY}}"""
         const val CANDIDATES = """{"conversation_id":"c1","message":"Which one?","action":{"type":"delete_expense","status":"needs_clarification"},"data":{"candidates":[{"expense_id":"EXP-002","date":"2025-03-02","amount":250,"category":"Food","description":"Coffee with friends","payment_method":"Cash"},{"expense_id":"EXP-001","date":"2025-03-01","amount":200,"category":"Food","description":"Coffee at office","payment_method":"Cash"}]}}"""
-        const val SUMMARY = """{"year":2026,"month":12,"start_date":"2026-12-01","end_date":"2026-12-31","currency":"BDT","total":950.0,"count":3,"average":316.67,"highest":$EXPENSE,"categories":[{"category":"Food","total":950.0,"count":3,"percentage":88.8}]}"""
+        const val SUMMARY = """{"year":2026,"month":12,"start_date":"2026-12-01","end_date":"2026-12-31","currency":"BDT","total":950.0,"count":3,"average":316.67,"highest":$EXPENSE,"categories":[{"category":"Food","total":950.0,"count":3,"percentage":88.8}],"daily":[{"date":"2026-12-01","total":450.0},{"date":"2026-12-08","total":500.0}]}"""
     }
 }

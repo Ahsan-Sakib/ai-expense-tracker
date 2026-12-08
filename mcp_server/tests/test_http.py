@@ -50,7 +50,7 @@ def server_url(tmp_path):
 
 async def test_streamable_http_end_to_end(server_url):
     async with Client(server_url) as client:
-        assert len((await client.list_tools()).tools) == 10
+        assert len((await client.list_tools()).tools) == 11
         result = await client.call_tool(
             "add_expense",
             {

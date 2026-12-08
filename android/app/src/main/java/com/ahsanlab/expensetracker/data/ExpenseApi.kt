@@ -24,6 +24,9 @@ interface ExpenseApi {
     @GET("expenses/summary")
     suspend fun monthlySummary(@Query("year") year: Int, @Query("month") month: Int): MonthlySummary
 
+    @GET("expenses/trend")
+    suspend fun trend(@Query("months") months: Int): SpendingTrend
+
     @GET("expenses/{id}")
     suspend fun expense(@Path("id") id: String): Expense
 

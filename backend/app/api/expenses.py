@@ -42,6 +42,13 @@ async def monthly_summary(
     )
 
 
+@router.get("/trend")
+async def spending_trend(
+    mcp: Mcp, months: Annotated[int, Query(ge=1, le=24)] = 6
+) -> dict[str, Any]:
+    return await mcp.call_tool("get_spending_trend", {"months": months})
+
+
 @router.get("/{expense_id}")
 async def get_expense(mcp: Mcp, expense_id: str) -> dict[str, Any]:
     return (await mcp.call_tool("get_expense", {"expense_id": expense_id}))["expense"]

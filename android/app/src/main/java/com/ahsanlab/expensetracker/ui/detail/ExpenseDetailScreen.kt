@@ -42,6 +42,10 @@ class ExpenseDetailViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     init {
+        refresh()
+    }
+
+    fun refresh() {
         viewModelScope.launch { _state.load { repository.expense(id) } }
     }
 }
@@ -52,7 +56,7 @@ fun ExpenseDetailScreen(viewModel: ExpenseDetailViewModel = hiltViewModel()) {
     val expense = state.value
     when {
         state.loading -> CircularProgressIndicator(Modifier.padding(32.dp))
-        state.error != null -> CenteredMessage(state.error!!)
+        state.error != null -> CenteredMessage(state.error!!, onRetry = viewModel::refresh)
         expense != null -> Column(
             modifier = Modifier.fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

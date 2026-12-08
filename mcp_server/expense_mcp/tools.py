@@ -186,11 +186,28 @@ def register_tools(mcp: MCPServer, repo: ExpenseRepository) -> None:
         year: Annotated[int, Field(description="For example 2026")],
         month: Annotated[int, Field(description="1-12")],
     ) -> dict[str, Any]:
-        """Total, count, category breakdown, highest and average expense for one month."""
+        """Total, count, category breakdown, highest, average and daily totals for one month."""
         with tool_errors():
             start, end = analytics.month_range(year, month)
             expenses = repo.find(start, end)
-        return {"year": year, "month": month, **analytics.summarize(expenses, start, end)}
+        return {
+            "year": year,
+            "month": month,
+            **analytics.summarize(expenses, start, end),
+            "daily": analytics.daily_totals(expenses),
+        }
+
+    @mcp.tool(annotations=READ_ONLY)
+    def get_spending_trend(
+        months: Annotated[int, Field(ge=1, le=24, description="How many months, 1-24")] = 6,
+    ) -> dict[str, Any]:
+        """Total spent in each of the last N months (including this month), oldest first."""
+        periods = analytics.last_months(repo.today(), months)
+        start = analytics.month_range(*periods[0])[0]
+        end = analytics.month_range(*periods[-1])[1]
+        with tool_errors():
+            expenses = repo.find(start, end)
+        return {"currency": "BDT", "months": analytics.spending_trend(expenses, periods)}
 
     @mcp.tool(annotations=READ_ONLY)
     def get_recent_expenses(limit: Annotated[int, Field(ge=1, le=100)] = 5) -> dict[str, Any]:

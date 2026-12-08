@@ -10,8 +10,8 @@ spreadsheet, the MCP server or the AI API.
 |---|---|---|
 | Chat | Natural-language chat, expense cards, Confirm / Cancel for updates and deletes | `POST /chat`, `POST /chat/confirm` |
 | History | Latest expenses, pull to refresh | `GET /expenses?limit=100` |
-| Summary | Monthly total, count, average, highest expense, month switcher | `GET /expenses/summary` |
-| Categories | Category totals with percentage bars for the chosen month | `GET /expenses/summary` |
+| Summary | Monthly total, count, average, spending-per-day chart, highest expense, last-6-months chart, month switcher | `GET /expenses/summary`, `GET /expenses/trend` |
+| Categories | Segmented bar of the month's split, then each category with its color, amount, share and count | `GET /expenses/summary` |
 | Settings | Backend / MCP / AI status, conversation ID, start a new conversation | `GET /health` |
 | Expense detail | Opened by tapping any expense card | `GET /expenses/{id}` |
 
@@ -26,11 +26,26 @@ app/src/main/java/com/ahsanlab/expensetracker/
 ```
 
 - `ExpenseRepository` turns HTTP and network failures into `ApiException` with a readable
-  message (backend `{"error": {...}}` or `{"detail": {...}}`, 422, other statuses, server down).
+  message (the backend's `{"error": {...}}`, other statuses, server down).
+- Loading errors show the message with a **Retry** button (History, Summary, Categories,
+  expense details). Chat errors appear as red bubbles; a failed Confirm keeps its buttons.
 - `ConversationSession` holds one conversation ID for the app; "Start new conversation" in
   Settings replaces it and clears the chat. Replies from the old conversation are ignored.
 - The Confirm / Cancel buttons disappear only after the backend accepts the answer, so a
   failed request can be retried.
+
+## Charts
+
+`ui/components/Charts.kt` holds two small Compose charts (no chart library):
+
+- `BarChart`: one series of thin bars with rounded tops on a baseline. Tap a bar to see its
+  date or month and amount above the chart; the other bars dim. Bars are at most 32 dp wide.
+- `SegmentedBar`: one whole split into parts with 2 dp gaps. The list below names each part
+  with a color swatch, so color is never the only label.
+
+Each category keeps the same color in every month (Food blue, Transport orange, Shopping aqua,
+Bills yellow, Health pink, Entertainment green, Other violet). The light and dark sets were
+checked for colorblind separation and contrast; dark mode uses its own set.
 
 ## Running
 
@@ -51,4 +66,6 @@ The debug build calls `http://127.0.0.1:8100/` (cleartext is allowed in debug on
   paths and bodies, response parsing, error mapping, server down).
 - `ChatViewModelTest`: chat flow with a fake repository (cards, confirmations, retries,
   failures, new conversation, stale replies).
+- `SummaryViewModelTest`: month and trend loading, month switching, error and retry, and
+  zero-filled daily amounts.
 - `MoneyFormatTest`, `DateFormatTest`.

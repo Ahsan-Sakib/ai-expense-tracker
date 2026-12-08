@@ -75,6 +75,25 @@ def previous_months(today: dt.date, count: int) -> list[tuple[int, int]]:
     return list(reversed(months))
 
 
+def last_months(today: dt.date, count: int) -> list[tuple[int, int]]:
+    """The `count` months up to and including today's month, oldest first."""
+    return [*previous_months(today, count - 1), (today.year, today.month)]
+
+
+def spending_trend(expenses: list[Expense], months: list[tuple[int, int]]) -> list[dict[str, Any]]:
+    """Total and count for each of `months`, including months with no expenses."""
+    totals = {(y, m): [Decimal("0"), 0] for y, m in months}
+    for e in expenses:
+        bucket = totals.get((e.date.year, e.date.month))
+        if bucket:
+            bucket[0] += e.amount
+            bucket[1] += 1
+    return [
+        {"month": f"{y}-{m:02d}", "total": float(t), "count": n}
+        for (y, m), (t, n) in totals.items()
+    ]
+
+
 def daily_totals(expenses: list[Expense]) -> list[dict[str, Any]]:
     days: dict[dt.date, Decimal] = defaultdict(Decimal)
     for e in expenses:

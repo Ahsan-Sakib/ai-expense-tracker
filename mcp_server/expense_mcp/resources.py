@@ -14,10 +14,12 @@ RECENT_COUNT = 10
 def register_resources(mcp: MCPServer, repo: ExpenseRepository) -> None:
     def monthly(year: int, month: int) -> dict[str, Any]:
         start, end = analytics.month_range(year, month)
+        expenses = repo.find(start, end)
         return {
             "year": year,
             "month": month,
-            **analytics.summarize(repo.find(start, end), start, end),
+            **analytics.summarize(expenses, start, end),
+            "daily": analytics.daily_totals(expenses),
         }
 
     @mcp.resource("expense://all", mime_type=JSON)

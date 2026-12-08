@@ -92,4 +92,9 @@ def result_message(tool: str, data: dict[str, Any]) -> str:
             f"{month}: {bdt(data['total'])} across {data['count']} expenses, "
             f"average {bdt(data['average'])}. Highest: {describe(data['highest'])}."
         )
+    if tool == "get_spending_trend":
+        parts = [
+            f"{calendar.month_abbr[int(m['month'][5:])]} {bdt(m['total'])}" for m in data["months"]
+        ]
+        return f"Spending by month: {', '.join(parts)}."
     return "Done."

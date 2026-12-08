@@ -115,7 +115,7 @@ async def test_chat_intents_drop_arguments(tools):
 
 
 def test_schema_lists_all_intents():
-    assert len(INTENT_SCHEMA["properties"]["intent"]["enum"]) == 12
+    assert len(INTENT_SCHEMA["properties"]["intent"]["enum"]) == 13
     assert set(INTENT_SCHEMA["required"]) == {
         "intent",
         "requires_confirmation",

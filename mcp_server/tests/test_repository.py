@@ -557,3 +557,47 @@ class TestLocking:
             repo.add(expense_data())
         assert xlsx_path.read_bytes() == before
         assert not [p for p in xlsx_path.parent.iterdir() if p.name.endswith(".tmp")]
+
+
+# --------------------------------------------------------------------------- read cache
+
+
+def test_reads_are_cached_until_the_file_changes(repo, xlsx_path, monkeypatch):
+    repo.add(expense_data())
+    loads = []
+    real_read = repo._read_all
+    monkeypatch.setattr(repo, "_read_all", lambda: loads.append(1) or real_read())
+
+    repo.all_expenses()
+    repo.list_expenses()
+    repo.find("2026-12-01")
+    assert len(loads) == 1
+
+    repo.add(expense_data(description="Dinner"))
+    assert [e.description for e in repo.all_expenses()] == ["Dinner", "Lunch"]
+    assert len(loads) == 2
+
+
+def test_edit_outside_the_repository_is_seen(repo, xlsx_path):
+    repo.add(expense_data(description="Lunch"))
+    assert repo.get("EXP-001").description == "Lunch"
+
+    wb = load_workbook(xlsx_path)
+    wb[SHEET_NAME].cell(row=2, column=COLUMNS.index("description") + 1, value="Edited in Excel")
+    wb.save(xlsx_path)
+
+    assert repo.get("EXP-001").description == "Edited in Excel"
+
+
+def test_write_by_another_repository_is_seen(repo, xlsx_path, clock):
+    repo.add(expense_data())
+    assert len(repo.all_expenses()) == 1
+    other = ExpenseRepository(xlsx_path, lock_timeout=2, clock=clock)
+    other.add(expense_data(description="Dinner"))
+    assert len(repo.all_expenses()) == 2
+
+
+def test_cached_lists_cannot_be_changed_by_callers(repo):
+    repo.add(expense_data())
+    repo.scan().expenses.clear()
+    assert len(repo.scan().expenses) == 1

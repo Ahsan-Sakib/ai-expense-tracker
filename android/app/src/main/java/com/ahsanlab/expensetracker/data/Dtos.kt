@@ -81,7 +81,17 @@ data class MonthlySummary(
     val average: Double,
     val highest: Expense? = null,
     val categories: List<CategoryTotal> = emptyList(),
+    val daily: List<DailyTotal> = emptyList(),
 )
+
+@Serializable
+data class DailyTotal(val date: String, val total: Double)
+
+@Serializable
+data class MonthTotal(val month: String, val total: Double, val count: Int)
+
+@Serializable
+data class SpendingTrend(val months: List<MonthTotal>)
 
 @Serializable
 data class Health(

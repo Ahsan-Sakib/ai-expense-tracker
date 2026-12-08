@@ -19,6 +19,7 @@ TOOLS = {
     "get_category_summary",
     "get_monthly_summary",
     "get_recent_expenses",
+    "get_spending_trend",
 }
 RESOURCES = {
     "expense://all",
@@ -209,8 +210,31 @@ async def test_totals_and_summaries(seeded):
             "percentage": 88.8,
         }
 
+        assert month["daily"] == [
+            {"date": "2026-12-01", "total": 200},
+            {"date": "2026-12-03", "total": 120},
+            {"date": "2026-12-07", "total": 250},
+            {"date": "2026-12-08", "total": 500},
+        ]
+
         err = await call_error(client, "get_monthly_summary", {"year": 2026, "month": 13})
         assert err["code"] == "invalid_argument"
+
+
+async def test_spending_trend(seeded):
+    async with connect(seeded) as client:
+        trend = await call(client, "get_spending_trend", {"months": 3})
+        assert trend == {
+            "currency": "BDT",
+            "months": [
+                {"month": "2026-10", "total": 0, "count": 0},
+                {"month": "2026-11", "total": 1800, "count": 2},
+                {"month": "2026-12", "total": 1070, "count": 4},
+            ],
+        }
+        assert len((await call(client, "get_spending_trend"))["months"]) == 6
+        result = await client.call_tool("get_spending_trend", {"months": 25})
+        assert result.is_error
 
 
 async def test_recent_expenses(seeded):

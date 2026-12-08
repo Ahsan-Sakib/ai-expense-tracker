@@ -108,6 +108,7 @@ class ExpenseRepository:
         self.max_backups = max_backups
         self._clock = clock
         self._lock = FileLock(self.lock_path, timeout=lock_timeout)
+        self._cache: tuple[tuple[int, int, int], ScanResult] | None = None
 
     # ------------------------------------------------------------------ public API: writes
 
@@ -231,9 +232,22 @@ class ExpenseRepository:
         return sorted(expenses, key=lambda e: (e.date, e.created_at, e.expense_id), reverse=True)
 
     def scan(self) -> ScanResult:
-        """Read every data row. Never raises for bad rows: they are reported in invalid_rows."""
-        if not self.path.exists():
+        """Read every data row. Never raises for bad rows: they are reported in invalid_rows.
+
+        The result is cached until the file changes. Every save replaces the file, and an edit in
+        Excel changes its modification time, so either one makes the next scan read it again.
+        """
+        try:
+            st = self.path.stat()
+        except FileNotFoundError:
             return ScanResult()
+        key = (st.st_ino, st.st_mtime_ns, st.st_size)
+        if self._cache is None or self._cache[0] != key:
+            self._cache = (key, self._read_all())
+        cached = self._cache[1]
+        return ScanResult(list(cached.expenses), list(cached.invalid_rows))
+
+    def _read_all(self) -> ScanResult:
         wb = self._load(read_only=True)
         try:
             ws = wb[SHEET_NAME]

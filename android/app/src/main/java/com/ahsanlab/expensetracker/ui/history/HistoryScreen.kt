@@ -56,7 +56,7 @@ fun HistoryScreen(onExpenseClick: (String) -> Unit, viewModel: HistoryViewModel 
         ) {
             val expenses = state.value.orEmpty()
             when {
-                state.error != null -> item { CenteredMessage(state.error!!) }
+                state.error != null -> item { CenteredMessage(state.error!!, onRetry = viewModel::refresh) }
                 expenses.isEmpty() && !state.loading -> item { CenteredMessage("No expenses yet.") }
             }
             items(expenses, key = { it.id }) { expense ->

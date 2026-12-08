@@ -7,7 +7,8 @@ Base URL in development: `http://127.0.0.1:8100`. Interactive docs: `/docs`.
 | POST | `/chat` | Send a message |
 | POST | `/chat/confirm` | Confirm or cancel a pending operation |
 | GET | `/expenses?start_date&end_date&category&limit` | Expense history (newest first) |
-| GET | `/expenses/summary?year&month` | Monthly summary (default: current month) |
+| GET | `/expenses/summary?year&month` | Monthly summary (default: current month), with `daily` totals |
+| GET | `/expenses/trend?months=6` | Total and count per month for the last 1-24 months (including this one) |
 | GET | `/expenses/{expense_id}` | One expense |
 | GET | `/health` | Backend, MCP server and AI API status |
 
@@ -79,18 +80,26 @@ Pending confirmation:
 
 ## Errors
 
-Validation errors in the request → **422** (FastAPI format). All others:
+Every error has the same shape:
 
 ```json
 {"error": {"code": "mcp_unavailable", "message": "Cannot reach the MCP server at ..."}}
+```
+
+Invalid request bodies or query values add `details`:
+
+```json
+{"error": {"code": "invalid_request", "message": "Invalid request: message: String should have at least 1 character",
+           "details": [{"field": "message", "message": "String should have at least 1 character"}]}}
 ```
 
 | HTTP | Codes |
 |---|---|
 | 503 | `mcp_unavailable`, `mcp_timeout`, `spreadsheet_busy`, every `ai_*` error (AI down, usage limit, timeout) |
 | 404 | `not_found` (GET /expenses/{id}), `confirmation_not_found` |
-| 422 | `invalid_argument`, `tool_error` (bad query values) |
+| 422 | `invalid_request` (request body or query), `invalid_argument`, `tool_error` |
 | 409 | `duplicate_id`, `corrupt_record` |
+| 500 | `internal_error`: an unexpected bug. Details are only logged, never sent. |
 
 Inside `/chat`, tool errors are **not** HTTP errors: they come back as `status: "failed"` with
 a readable message, so the chat can show them. If the AI's answer fails validation, the chat

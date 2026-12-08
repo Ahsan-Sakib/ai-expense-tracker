@@ -11,6 +11,7 @@ import com.ahsanlab.expensetracker.data.ExpenseRepository
 import com.ahsanlab.expensetracker.data.Health
 import com.ahsanlab.expensetracker.data.MonthlySummary
 import com.ahsanlab.expensetracker.data.PendingConfirmation
+import com.ahsanlab.expensetracker.data.SpendingTrend
 import com.ahsanlab.expensetracker.di.NetworkModule
 import com.ahsanlab.expensetracker.ui.chat.ChatViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -57,6 +58,7 @@ private class FakeRepository : ExpenseRepository {
     override suspend fun expenses(limit: Int) = ExpenseList(0, emptyList())
     override suspend fun expense(id: String) = LUNCH
     override suspend fun monthlySummary(year: Int, month: Int) = MonthlySummary(year, month, 0.0, 0, 0.0)
+    override suspend fun trend(months: Int) = SpendingTrend(emptyList())
     override suspend fun health() = Health("ok", "0.1.0", "ok", "ok")
 }
 

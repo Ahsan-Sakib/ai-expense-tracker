@@ -21,6 +21,7 @@ TOOL_INTENTS = (
     "get_category_summary",
     "get_monthly_summary",
     "get_recent_expenses",
+    "get_spending_trend",
 )
 CHAT_INTENTS = ("general_question", "clarification_required")
 INTENTS = TOOL_INTENTS + CHAT_INTENTS

@@ -46,7 +46,8 @@ class Settings(BaseSettings):
     mcp_cache_seconds: float = Field(default=300.0, ge=0)
     mcp_tool_allowlist: str = (
         "add_expense,list_expenses,get_expense,update_expense,delete_expense,search_expenses,"
-        "get_total_expense,get_category_summary,get_monthly_summary,get_recent_expenses"
+        "get_total_expense,get_category_summary,get_monthly_summary,get_recent_expenses,"
+        "get_spending_trend"
     )
 
     @property

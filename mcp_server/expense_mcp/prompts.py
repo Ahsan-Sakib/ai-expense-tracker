@@ -59,7 +59,7 @@ def register_prompts(mcp: MCPServer, repo: ExpenseRepository) -> None:
         """Analyze spending and give practical budget recommendations."""
         today = repo.today()
         months = []
-        for year, month in [*analytics.previous_months(today, 3), (today.year, today.month)]:
+        for year, month in analytics.last_months(today, 4):
             start, end = analytics.month_range(year, month)
             months.append(analytics.summarize(repo.find(start, end), start, end))
         data = {"today": today.isoformat(), "monthly_budget": monthly_budget, "months": months}

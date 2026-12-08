@@ -18,6 +18,7 @@ interface ExpenseRepository {
     suspend fun expenses(limit: Int = 100): ExpenseList
     suspend fun expense(id: String): Expense
     suspend fun monthlySummary(year: Int, month: Int): MonthlySummary
+    suspend fun trend(months: Int = 6): SpendingTrend
     suspend fun health(): Health
 }
 
@@ -38,6 +39,8 @@ class NetworkExpenseRepository @Inject constructor(
 
     override suspend fun monthlySummary(year: Int, month: Int) = call { api.monthlySummary(year, month) }
 
+    override suspend fun trend(months: Int) = call { api.trend(months) }
+
     override suspend fun health() = call { api.health() }
 
     private suspend fun <T> call(block: suspend () -> T): T =
@@ -50,10 +53,10 @@ class NetworkExpenseRepository @Inject constructor(
         }
 }
 
-/** Reads {"error": {code, message}} or {"detail": {code, message}} from an error response. */
+/** Reads the backend's {"error": {code, message}} from an error response. */
 fun apiError(json: Json, status: Int, body: String?): ApiException {
     val root = runCatching { json.parseToJsonElement(body.orEmpty()).jsonObject }.getOrNull()
-    val error = (root?.get("error") ?: root?.get("detail")) as? JsonObject
+    val error = root?.get("error") as? JsonObject
     val code = error?.get("code")?.jsonPrimitive?.contentOrNull
     val message = error?.get("message")?.jsonPrimitive?.contentOrNull
     return when {

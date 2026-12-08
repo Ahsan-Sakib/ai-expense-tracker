@@ -51,6 +51,7 @@ make init-data                   # creates an empty data/expenses.xlsx
 make check                       # Python lint + tests
 make android-check               # APK build + unit tests + Android Lint
 make ai-health                   # is the AI API reachable?
+make test-e2e                    # only the end-to-end tests (real processes over HTTP)
 make test-live-ai                # optional: real AI calls (classification + full chat flow)
 make run-mcp                     # MCP server on http://127.0.0.1:8101/mcp
 make run-backend                 # http://127.0.0.1:8100/health (needs run-mcp for "ok")
@@ -76,6 +77,17 @@ To use another address, put `API_BASE_URL=http://<host>:8100/` in `android/local
 
 None of these files are committed. Only the `.env.example` templates are.
 
+## Tests
+
+| Layer | What is tested | How |
+|---|---|---|
+| Spreadsheet | CRUD, validation, locking, backups, read cache, manual edits | pytest on temporary files |
+| MCP server | Tools, resources, prompts, errors, HTTP transport | real MCP client, in-process and over HTTP |
+| Backend | MCP client, AI client, intent validation, chat and confirmation workflow, error format | real MCP server process, scripted AI |
+| End to end | Add, confirm, history, summary, trend, update, delete, AI and MCP failures | MCP server + backend + scripted AI as separate processes, over HTTP |
+| Android | API contract and error mapping, chat and summary view models, formatting | MockWebServer, fake repository |
+| Live AI (opt-in) | Real intent classification and a full chat flow | `make test-live-ai` |
+
 ## Data and privacy
 
 - `data/expenses.xlsx`, its lock file and backups are git-ignored. Never commit real transactions.
@@ -93,6 +105,6 @@ None of these files are committed. Only the `.env.example` templates are.
 | 5 | AI API integration and structured intents | ✅ Done |
 | 6 | FastAPI orchestration and confirmation workflow | ✅ Done |
 | 7 | Android application | ✅ Done |
-| 8 | Analytics, polish, end-to-end tests | ⏳ Next |
+| 8 | Analytics, polish, end-to-end tests | ✅ Done |
 
 Every milestone ends with tests, lint, documentation updates and a conventional commit.

@@ -4,7 +4,7 @@
 PYTHON_VERSION ?= 3.12
 PY_PROJECTS    := mcp_server backend
 
-.PHONY: help setup setup-python fmt lint test check android-build android-test android-lint android-check test-live-ai init-data run-mcp run-backend ai-health
+.PHONY: help setup setup-python fmt lint test check android-build android-test android-lint android-check test-e2e test-live-ai init-data run-mcp run-backend ai-health
 
 help:
 	@echo "setup          Create .venv in mcp_server/ and backend/ and install dev dependencies"
@@ -13,6 +13,7 @@ help:
 	@echo "test           Run pytest for both Python projects"
 	@echo "check          lint + test (Python)"
 	@echo "android-check  Build debug APK, run unit tests and Android Lint"
+	@echo "test-e2e       Run only the end-to-end tests (real MCP server + backend over HTTP)"
 	@echo "test-live-ai   Run the opt-in tests that call the real AI API (uses your Claude plan)"
 	@echo "init-data      Create (or validate) data/expenses.xlsx"
 	@echo "run-mcp        Start the MCP server on 127.0.0.1:8101/mcp"
@@ -44,6 +45,9 @@ test:
 	done
 
 check: lint test
+
+test-e2e:
+	cd backend && .venv/bin/pytest -q tests/test_e2e.py
 
 test-live-ai:
 	cd backend && RUN_LIVE_AI=1 .venv/bin/pytest -q -k live_ai
