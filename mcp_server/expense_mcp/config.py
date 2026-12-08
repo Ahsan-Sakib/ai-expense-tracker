@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     mcp_port: int = Field(default=8101, ge=1, le=65535)
     mcp_path: str = "/mcp"
     lock_timeout_seconds: float = Field(default=10.0, gt=0)
+    max_backups: int = Field(default=50, ge=1)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     @field_validator("expenses_file")

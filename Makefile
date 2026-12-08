@@ -4,7 +4,7 @@
 PYTHON_VERSION ?= 3.12
 PY_PROJECTS    := mcp_server backend
 
-.PHONY: help setup setup-python fmt lint test check android-build android-test android-lint android-check run-mcp run-backend ai-health
+.PHONY: help setup setup-python fmt lint test check android-build android-test android-lint android-check init-data run-mcp run-backend ai-health
 
 help:
 	@echo "setup          Create .venv in mcp_server/ and backend/ and install dev dependencies"
@@ -13,6 +13,7 @@ help:
 	@echo "test           Run pytest for both Python projects"
 	@echo "check          lint + test (Python)"
 	@echo "android-check  Build debug APK, run unit tests and Android Lint"
+	@echo "init-data      Create (or validate) data/expenses.xlsx"
 	@echo "run-mcp        Start the MCP server (Milestone 3+)"
 	@echo "run-backend    Start the FastAPI backend on 127.0.0.1:8100"
 	@echo "ai-health      Check that the AI API bridge answers GET /health"
@@ -54,6 +55,9 @@ android-lint:
 
 android-check:
 	cd android && ./gradlew assembleDebug testDebugUnitTest lintDebug
+
+init-data:
+	cd mcp_server && .venv/bin/python -m expense_mcp.spreadsheet
 
 run-mcp:
 	cd mcp_server && .venv/bin/python -m expense_mcp.server

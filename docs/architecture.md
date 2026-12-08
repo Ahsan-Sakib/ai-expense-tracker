@@ -59,5 +59,7 @@ Ports 8000/8001 were avoided because another local project uses them.
 - **Android toolchain:** AGP 9.5.3 (built-in Kotlin), Kotlin 2.5.0, Gradle 9.9.3, KSP 2.3.7,
   Hilt 2.61. Hilt 2.61 ships with `kotlin-metadata-jvm` 2.3.x, which cannot read Kotlin 2.5
   metadata, so `app/build.gradle.kts` aligns that one library with the Kotlin version.
+- **Spreadsheet safety:** inter-process file lock, atomic save, backups before update/delete,
+  in-place row edits, and IDs that are never reused. Details in [spreadsheet.md](spreadsheet.md).
 - **Privacy:** the spreadsheet, its lock and backups are git-ignored; the Android app excludes
   all data from cloud backup and device transfer; release builds require an HTTPS backend.
