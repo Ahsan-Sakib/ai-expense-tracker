@@ -1,0 +1,7 @@
+# Runtime dependencies of the expense MCP server (pinned; Python 3.11+).
+mcp==2.3.0
+openpyxl==3.1.5
+filelock==4.3.3
+pydantic==2.14.4
+pydantic-settings==2.16.4
+uvicorn==0.56.0

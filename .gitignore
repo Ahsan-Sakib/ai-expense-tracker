@@ -1,0 +1,61 @@
+# ---------------------------------------------------------------
+# Personal expense data — NEVER commit real transactions.
+# Only the data/ README and .gitkeep are tracked.
+# ---------------------------------------------------------------
+data/*
+!data/.gitkeep
+!data/README.md
+*.xlsx
+*.xlsx.lock
+*.xlsx.bak
+~$*.xlsx
+
+# ---------------------------------------------------------------
+# Secrets and local configuration
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+**/local.properties
+*.keystore
+*.jks
+*.pem
+*.p12
+secrets/
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---------------------------------------------------------------
+# Android / Gradle
+# ---------------------------------------------------------------
+.gradle/
+.kotlin/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# ---------------------------------------------------------------
+# IDEs and OS
+# ---------------------------------------------------------------
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Logs
+*.log

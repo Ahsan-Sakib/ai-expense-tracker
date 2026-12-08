@@ -1,0 +1,88 @@
+# AI Expense Tracker
+
+Manage personal expenses by chatting in an Android app ("Add 500 taka for lunch today",
+"How much did I spend on food last week?"). Expenses live in a local Excel file on this Mac,
+reachable **only** through an MCP server.
+
+```text
+Android (Compose) ──REST──▶ FastAPI backend ──▶ AI API (POST /generate, structured intent)
+                                   │
+                                   └── MCP Client ──▶ MCP server ──▶ data/expenses.xlsx
+```
+
+See [docs/architecture.md](docs/architecture.md) for boundaries, ports and design decisions.
+
+## Repository layout
+
+```text
+android/          Kotlin + Jetpack Compose app (MVVM, Hilt, Retrofit, StateFlow)
+backend/          FastAPI backend: chat orchestration, AI client, MCP *client*
+  app/api/        HTTP routers
+  app/ai/         Client for the existing /generate API + structured schemas
+  app/mcp/        MCP client (never the server)
+  app/services/   Conversation context, intent handling, confirmations
+  app/schemas/    Request/response models
+mcp_server/       MCP server (the only code that touches the spreadsheet)
+  expense_mcp/tools, resources, prompts, spreadsheet/
+data/             Runtime spreadsheet location (git-ignored except README)
+docs/             Architecture and milestone notes
+Makefile          setup / lint / test / android-check / run targets
+```
+
+## Requirements
+
+- macOS with Python 3.11+ and [uv](https://docs.astral.sh/uv/) (3.12 is used by default)
+- JDK 17+ and the Android SDK (platform 37) for the app
+- The AI API bridge running locally (`GET http://127.0.0.1:8791/health` → `{"ok": true}`)
+
+## Getting started
+
+```bash
+make setup                       # creates mcp_server/.venv and backend/.venv
+cp backend/.env.example backend/.env
+cp mcp_server/.env.example mcp_server/.env
+make check                       # Python lint + tests
+make android-check               # APK build + unit tests + Android Lint
+make ai-health                   # is the AI API reachable?
+make run-backend                 # http://127.0.0.1:8100/health
+```
+
+Android: open `android/` in Android Studio, or build from the command line. The debug app
+calls `http://127.0.0.1:8100/`; forward the port to an emulator or USB device with:
+
+```bash
+adb reverse tcp:8100 tcp:8100
+```
+
+To use another address, put `API_BASE_URL=http://<host>:8100/` in `android/local.properties`.
+
+## Configuration
+
+| File | Purpose |
+|---|---|
+| `backend/.env` | `AI_API_BASE_URL`, `AI_MODEL` (default `claude-haiku-5-5`), `AI_EFFORT` (default `medium`), timeouts, `MCP_SERVER_URL` |
+| `mcp_server/.env` | `EXPENSES_FILE`, `MCP_HOST`/`MCP_PORT`/`MCP_PATH`, `LOCK_TIMEOUT_SECONDS` |
+| `android/local.properties` | `sdk.dir`, `API_BASE_URL`, `RELEASE_API_BASE_URL` (HTTPS only) |
+
+None of these files are committed. Only the `.env.example` templates are.
+
+## Data and privacy
+
+- `data/expenses.xlsx`, its lock file and backups are git-ignored. Never commit real transactions.
+- Automated tests use temporary spreadsheets only.
+- The Android app excludes its data from cloud backup and device transfer.
+
+## Milestones
+
+| # | Milestone | Status |
+|---|---|---|
+| 1 | Project setup and Git initialization | ✅ Done |
+| 2 | Local spreadsheet repository (CRUD, validation, locking, backups) | ⏳ Next |
+| 3 | MCP server: tools, resources, prompts | — |
+| 4 | MCP client in the backend | — |
+| 5 | AI API integration and structured intents | — |
+| 6 | FastAPI orchestration and confirmation workflow | — |
+| 7 | Android application | — |
+| 8 | Analytics, polish, end-to-end tests | — |
+
+Every milestone ends with tests, lint, documentation updates and a conventional commit.

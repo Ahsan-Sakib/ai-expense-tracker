@@ -1,0 +1,50 @@
+"""Backend settings, read only from the environment and (in development) ``backend/.env``.
+
+No credentials or endpoints are hardcoded for production: every external address is a setting.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import AnyHttpUrl, Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+Effort = Literal["low", "medium", "high", "xhigh", "max"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    app_env: Literal["development", "test", "production"] = "development"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+
+    # ---- AI API: POST {ai_api_base_url}/generate ----
+    ai_api_base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:8791")
+    ai_model: str = Field(default="claude-haiku-5-5", min_length=1)
+    ai_effort: Effort = "medium"
+    ai_connect_timeout_seconds: float = Field(default=5.0, gt=0)
+    ai_timeout_seconds: float = Field(default=120.0, gt=0)
+
+    # ---- MCP server (Streamable HTTP) ----
+    mcp_server_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:8101/mcp")
+
+    @field_validator("ai_api_base_url", mode="before")
+    @classmethod
+    def _strip_trailing_slash(cls, v: object) -> object:
+        return v.rstrip("/") if isinstance(v, str) else v
+
+    @property
+    def ai_generate_url(self) -> str:
+        return str(self.ai_api_base_url).rstrip("/") + "/generate"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

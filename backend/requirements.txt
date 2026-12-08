@@ -1,0 +1,8 @@
+# Runtime dependencies of the FastAPI backend (pinned; Python 3.11+).
+# Note: no spreadsheet library here — the backend reaches data only through MCP.
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+mcp==2.3.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+httpx==0.29.0

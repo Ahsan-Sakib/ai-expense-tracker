@@ -1,0 +1,18 @@
+[project]
+name = "expense-mcp-server"
+version = "0.1.0"
+description = "MCP server exposing expense tools, resources and prompts over a local XLSX file"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "ASYNC"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
