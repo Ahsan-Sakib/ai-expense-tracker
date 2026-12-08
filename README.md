@@ -11,7 +11,8 @@ Android (Compose) ──REST──▶ FastAPI backend ──▶ AI API (POST /ge
 ```
 
 See [docs/architecture.md](docs/architecture.md) for boundaries, ports and design decisions,
-and [docs/spreadsheet.md](docs/spreadsheet.md) for the file format and its safety guarantees.
+[docs/spreadsheet.md](docs/spreadsheet.md) for the file format, and
+[docs/mcp-server.md](docs/mcp-server.md) for the MCP tools, resources and prompts.
 
 ## Repository layout
 
@@ -24,7 +25,7 @@ backend/          FastAPI backend: chat orchestration, AI client, MCP *client*
   app/services/   Conversation context, intent handling, confirmations
   app/schemas/    Request/response models
 mcp_server/       MCP server (the only code that touches the spreadsheet)
-  expense_mcp/tools, resources, prompts, spreadsheet/
+  expense_mcp/    server.py, tools.py, resources.py, prompts.py, spreadsheet/
 data/             Runtime spreadsheet location (git-ignored except README)
 docs/             Architecture and milestone notes
 Makefile          setup / lint / test / android-check / run targets
@@ -46,6 +47,7 @@ make init-data                   # creates an empty data/expenses.xlsx
 make check                       # Python lint + tests
 make android-check               # APK build + unit tests + Android Lint
 make ai-health                   # is the AI API reachable?
+make run-mcp                     # MCP server on http://127.0.0.1:8101/mcp
 make run-backend                 # http://127.0.0.1:8100/health
 ```
 
@@ -80,8 +82,8 @@ None of these files are committed. Only the `.env.example` templates are.
 |---|---|---|
 | 1 | Project setup and Git initialization | ✅ Done |
 | 2 | Local spreadsheet repository (CRUD, validation, locking, backups) | ✅ Done |
-| 3 | MCP server: tools, resources, prompts | ⏳ Next |
-| 4 | MCP client in the backend | — |
+| 3 | MCP server: tools, resources, prompts | ✅ Done |
+| 4 | MCP client in the backend | ⏳ Next |
 | 5 | AI API integration and structured intents | — |
 | 6 | FastAPI orchestration and confirmation workflow | — |
 | 7 | Android application | — |

@@ -14,7 +14,7 @@ help:
 	@echo "check          lint + test (Python)"
 	@echo "android-check  Build debug APK, run unit tests and Android Lint"
 	@echo "init-data      Create (or validate) data/expenses.xlsx"
-	@echo "run-mcp        Start the MCP server (Milestone 3+)"
+	@echo "run-mcp        Start the MCP server on 127.0.0.1:8101/mcp"
 	@echo "run-backend    Start the FastAPI backend on 127.0.0.1:8100"
 	@echo "ai-health      Check that the AI API bridge answers GET /health"
 

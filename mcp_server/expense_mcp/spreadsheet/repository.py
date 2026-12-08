@@ -187,12 +187,26 @@ class ExpenseRepository:
     ) -> list[Expense]:
         """Matching expenses, newest first (by date, then creation time)."""
         f = _validate(ExpenseFilter, criteria or {})
-        rows = [
+        return self._matching(f)[: f.limit]
+
+    def find(
+        self,
+        start_date: Any = None,
+        end_date: Any = None,
+        category: Any = None,
+    ) -> list[Expense]:
+        """Like list_expenses but without a limit (used for totals and summaries)."""
+        f = _validate(
+            ExpenseFilter, {"start_date": start_date, "end_date": end_date, "category": category}
+        )
+        return self._matching(f)
+
+    def _matching(self, f: ExpenseFilter) -> list[Expense]:
+        return [
             e
             for e in self.all_expenses()
             if f.contains(e.date) and (f.category is None or e.category == f.category)
         ]
-        return rows[: f.limit]
 
     def search(self, criteria: ExpenseSearch | Mapping[str, Any]) -> list[Expense]:
         """Case-insensitive match: every word of the query must appear in the description,
@@ -430,6 +444,9 @@ class ExpenseRepository:
         return f"{ID_PREFIX}{number:03d}"
 
     # ------------------------------------------------------------------ time
+
+    def today(self) -> dt.date:
+        return self._now().date()
 
     def _now(self) -> dt.datetime:
         now = self._clock()

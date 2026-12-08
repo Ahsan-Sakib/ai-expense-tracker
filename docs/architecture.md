@@ -52,7 +52,8 @@ Ports 8000/8001 were avoided because another local project uses them.
 - **Separate virtual environments** for `backend/` and `mcp_server/`, so the backend cannot
   accidentally import spreadsheet code.
 - **Suggested tree adjusted:** `backend/app/mcp/` contains only the MCP *client*. The server
-  lives in `mcp_server/expense_mcp/` (an importable package so tests can drive it).
+  lives in `mcp_server/expense_mcp/` (an importable package so tests can drive it), with one
+  flat file each for tools, resources and prompts instead of near-empty folders.
 - **AI API discovered, not assumed.** The `/generate` contract is served by the local Claude
   Code bridge (`fir-claude-bridge/bridge.py`), verified with `GET /health` on `127.0.0.1:8791`.
   Its own timeout is 15 minutes; the backend uses a much shorter, configurable timeout.
